@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sackin Bros — Hacky Sack Co.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lime: #C8F135;
+    --orange: #FF5C1A;
+    --navy: #0D0F2B;
+    --cream: #F5F0E8;
+    --pink: #FF3EA5;
+    --sky: #7EEAFF;
+    --dark: #09091A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--lime);
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, background 0.2s, width 0.2s, height 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor.big { width: 48px; height: 48px; background: var(--orange); }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(13,15,43,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(200,241,53,0.15);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 0.75rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.08em;
+    color: var(--lime);
+    text-decoration: none;
+  }
+
+  .nav-logo svg { width: 44px; height: 44px; }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 0; height: 2px;
+    background: var(--lime);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s;
+  }
+  .nav-links a:hover { color: var(--lime); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .nav-cta {
+    background: var(--lime);
+    color: var(--navy) !important;
+    padding: 0.5rem 1.4rem;
+    border-radius: 100px;
+    font-weight: 700 !important;
+    transition: background 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--orange) !important; color: white !important; transform: scale(1.05); }
+  .nav-cta::after { display: none !important; }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative;
+    padding: 7rem 2rem 4rem;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .hero-bg-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(200,241,53,0.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(200,241,53,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(80px);
+    opacity: 0.25;
+  }
+  .orb1 { width: 600px; height: 600px; background: var(--orange); top: -200px; right: -150px; animation: orb-drift 8s ease-in-out infinite alternate; }
+  .orb2 { width: 400px; height: 400px; background: var(--pink); bottom: -100px; left: -100px; animation: orb-drift 10s ease-in-out infinite alternate-reverse; }
+  .orb3 { width: 300px; height: 300px; background: var(--lime); top: 40%; left: 50%; transform: translate(-50%,-50%); animation: orb-drift 6s ease-in-out infinite alternate; }
+
+  @keyframes orb-drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(30px, 20px) scale(1.08); }
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(200,241,53,0.12);
+    border: 1px solid rgba(200,241,53,0.3);
+    border-radius: 100px;
+    padding: 0.35rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--lime);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fade-up 0.6s ease both;
+  }
+  .hero-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); animation: pulse 1.5s infinite; display: inline-block; }
+
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(0.7);} }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 14vw, 11rem);
+    line-height: 0.88;
+    letter-spacing: 0.04em;
+    position: relative;
+    z-index: 1;
+    animation: fade-up 0.7s 0.1s ease both;
+  }
+
+  .hero-title .line1 { display: block; color: var(--cream); }
+  .hero-title .line2 { display: block; color: var(--lime); -webkit-text-stroke: 2px var(--lime); }
+  .hero-title .line3 { display: block; color: transparent; -webkit-text-stroke: 2px var(--cream); opacity: 0.35; }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: rgba(245,240,232,0.6);
+    max-width: 440px;
+    line-height: 1.6;
+    margin: 1.5rem auto 2.5rem;
+    animation: fade-up 0.7s 0.2s ease both;
+  }
+
+  .hero-ctas {
+    display: flex; align-items: center; gap: 1rem;
+    flex-wrap: wrap; justify-content: center;
+    animation: fade-up 0.7s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--lime);
+    color: var(--navy);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.9rem 2.2rem;
+    border-radius: 100px;
+    border: none; cursor: none;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--orange); color: white; transform: translateY(-3px); box-shadow: 0 12px 30px rgba(255,92,26,0.35); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--cream);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.9rem 2.2rem;
+    border-radius: 100px;
+    border: 1px solid rgba(245,240,232,0.3);
+    cursor: none;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--lime); color: var(--lime); transform: translateY(-3px); }
+
+  /* Marquee */
+  .marquee-wrap {
+    overflow: hidden;
+    background: var(--lime);
+    padding: 0.8rem 0;
+    border-top: 3px solid var(--navy);
+    border-bottom: 3px solid var(--navy);
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee 18s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.06em;
+    color: var(--navy);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .marquee-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); display: inline-block; }
+
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes fade-up { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Products Section */
+  section { padding: 6rem 3rem; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-label::before { content: '//'; opacity: 0.5; }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-desc {
+    color: rgba(245,240,232,0.55);
+    font-size: 0.95rem;
+    max-width: 480px;
+    line-height: 1.65;
+    margin-bottom: 3rem;
+  }
+
+  /* Product Grid */
+  .products { background: var(--dark); }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .product-card {
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--navy);
+    border: 1px solid rgba(200,241,53,0.1);
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    cursor: none;
+  }
+  .product-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(200,241,53,0.4);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .product-img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-info { padding: 1.25rem 1.5rem 1.5rem; }
+
+  .product-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 0.4rem;
+    opacity: 0.8;
+  }
+
+  .product-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.5rem;
+  }
+
+  .product-desc {
+    font-size: 0.85rem;
+    color: rgba(245,240,232,0.5);
+    line-height: 1.55;
+    margin-bottom: 1.2rem;
+  }
+
+  .product-footer {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .product-price {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--lime);
+  }
+
+  .add-to-cart {
+    background: rgba(200,241,53,0.12);
+    border: 1px solid rgba(200,241,53,0.3);
+    color: var(--lime);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.55rem 1rem;
+    border-radius: 100px;
+    cursor: none;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .add-to-cart:hover {
+    background: var(--lime);
+    color: var(--navy);
+    border-color: var(--lime);
+    transform: scale(1.04);
+  }
+  .add-to-cart.added { background: var(--orange); border-color: var(--orange); color: white; }
+
+  /* Cart Bar */
+  .cart-bar {
+    position: fixed;
+    bottom: -90px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--lime);
+    color: var(--navy);
+    padding: 1rem 2rem;
+    border-radius: 100px;
+    display: flex; align-items: center; gap: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    z-index: 200;
+    transition: bottom 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 8px 40px rgba(200,241,53,0.3);
+    white-space: nowrap;
+  }
+  .cart-bar.visible { bottom: 2rem; }
+  .cart-checkout {
+    background: var(--navy);
+    color: var(--lime);
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 100px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: none;
+    transition: background 0.2s;
+  }
+  .cart-checkout:hover { background: var(--orange); color: white; }
+
+  /* About Marquee Section */
+  .about { background: var(--navy); }
+  .about-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .about-circle {
+    width: 340px; height: 340px;
+    border-radius: 50%;
+    background: var(--lime);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    animation: slow-rotate 20s linear infinite;
+  }
+
+  @keyframes slow-rotate { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+  .about-circle-inner {
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    animation: slow-rotate 20s linear infinite reverse;
+  }
+
+  .about-circle svg { width: 160px; height: 160px; }
+
+  .about-badge-orbit {
+    position: absolute;
+    width: 66px; height: 66px;
+    border-radius: 50%;
+    background: var(--orange);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    top: 10px; right: 10px;
+    border: 3px solid var(--navy);
+    box-shadow: 0 4px 20px rgba(255,92,26,0.5);
+  }
+
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  .stat-box {
+    background: rgba(200,241,53,0.06);
+    border: 1px solid rgba(200,241,53,0.15);
+    border-radius: 16px;
+    padding: 1.2rem;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    color: var(--lime);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: rgba(245,240,232,0.5);
+    margin-top: 0.2rem;
+  }
+
+  /* Blog */
+  .blog { background: var(--dark); }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .blog-card {
+    border-radius: 20px;
+    background: var(--navy);
+    border: 1px solid rgba(245,240,232,0.08);
+    overflow: hidden;
+    cursor: none;
+    transition: border-color 0.3s, transform 0.3s;
+    text-decoration: none;
+    color: var(--cream);
+    display: block;
+  }
+  .blog-card:hover { border-color: rgba(200,241,53,0.35); transform: translateY(-4px); }
+
+  .blog-img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem;
+  }
+
+  .blog-card:first-child .blog-img { aspect-ratio: 16/7; font-size: 5rem; }
+
+  .blog-body { padding: 1.25rem 1.5rem 1.5rem; }
+
+  .blog-meta {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .blog-cat {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--orange);
+    background: rgba(255,92,26,0.1);
+    border: 1px solid rgba(255,92,26,0.2);
+    border-radius: 100px;
+    padding: 0.2rem 0.6rem;
+  }
+
+  .blog-date {
+    font-size: 0.75rem;
+    color: rgba(245,240,232,0.35);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .blog-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+    margin-bottom: 0.6rem;
+  }
+
+  .blog-card:first-child .blog-title { font-size: 2rem; }
+
+  .blog-excerpt {
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.5);
+    line-height: 1.55;
+  }
+
+  /* Newsletter */
+  .newsletter {
+    background: var(--lime);
+    color: var(--navy);
+    padding: 5rem 3rem;
+    text-align: center;
+  }
+
+  .newsletter .section-label { color: var(--navy); opacity: 0.5; justify-content: center; }
+  .newsletter .section-title { font-size: clamp(2.5rem, 5vw, 4.5rem); }
+
+  .newsletter-form {
+    display: flex; gap: 0.75rem;
+    max-width: 440px; margin: 2rem auto 0;
+    flex-wrap: wrap; justify-content: center;
+  }
+
+  .newsletter-input {
+    flex: 1; min-width: 220px;
+    background: white;
+    border: none; border-radius: 100px;
+    padding: 0.85rem 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--navy);
+    outline: none;
+    cursor: none;
+  }
+
+  .newsletter-input::placeholder { color: rgba(13,15,43,0.4); }
+
+  .newsletter-btn {
+    background: var(--navy);
+    color: var(--lime);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: none;
+    padding: 0.85rem 1.8rem;
+    border-radius: 100px;
+    cursor: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .newsletter-btn:hover { background: var(--orange); color: white; transform: scale(1.04); }
+
+  /* Footer */
+  footer {
+    background: var(--dark);
+    border-top: 1px solid rgba(200,241,53,0.1);
+    padding: 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1.5rem;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--lime);
+    letter-spacing: 0.08em;
+  }
+
+  .footer-links {
+    display: flex; gap: 2rem; list-style: none; flex-wrap: wrap;
+  }
+
+  .footer-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.45);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--lime); }
+
+  .footer-copy {
+    font-size: 0.78rem;
+    color: rgba(245,240,232,0.25);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .about-inner { grid-template-columns: 1fr; }
+    .about-circle { width: 240px; height: 240px; }
+    .about-circle-inner { width: 160px; height: 160px; }
+    .about-circle svg { width: 100px; height: 100px; }
+    .blog-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- Cart Bar -->
+<div class="cart-bar" id="cartBar">
+  <span>🛒 <span id="cartCount">0</span> item(s) — <span id="cartTotal">$0</span></span>
+  <button class="cart-checkout">Checkout →</button>
+</div>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="nav-logo">
+    <!-- Stick figure logo SVG -->
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Left figure -->
+      <circle cx="22" cy="14" r="6" fill="#C8F135"/>
+      <line x1="22" y1="20" x2="22" y2="46" stroke="#C8F135" stroke-width="3" stroke-linecap="round"/>
+      <line x1="22" y1="28" x2="10" y2="36" stroke="#C8F135" stroke-width="3" stroke-linecap="round"/>
+      <line x1="22" y1="28" x2="32" y2="33" stroke="#C8F135" stroke-width="3" stroke-linecap="round"/>
+      <line x1="22" y1="46" x2="14" y2="62" stroke="#C8F135" stroke-width="3" stroke-linecap="round"/>
+      <line x1="22" y1="46" x2="30" y2="62" stroke="#C8F135" stroke-width="3" stroke-linecap="round"/>
+      <!-- Left hacky sack -->
+      <circle cx="8" cy="40" r="5" fill="#FF5C1A"/>
+      <!-- Right figure -->
+      <circle cx="58" cy="14" r="6" fill="#C8F135"/>
+      <line x1="58" y1="20" x2="58" y2="46" stroke="#C8F135" stroke-width="3" stroke-linecap="round"/>
+      <line x1="58" y1="28" x2="70" y2="36" stroke="#C8F135" stroke-width="3" stroke-linecap="round"/>
+      <line x1="58" y1="28" x2="48" y2="33" stroke="#C8F135" stroke-width="3" stroke-linecap="round"/>
+      <line x1="58" y1="46" x2="66" y2="62" stroke="#C8F135" stroke-width="3" stroke-linecap="round"/>
+      <line x1="58" y1="46" x2="50" y2="62" stroke="#C8F135" stroke-width="3" stroke-linecap="round"/>
+      <!-- Right hacky sack -->
+      <circle cx="72" cy="40" r="5" fill="#FF3EA5"/>
+    </svg>
+    Sackin Bros
+  </a>
+  <ul class="nav-links">
+    <li><a href="#products">Shop</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#newsletter" class="nav-cta">Get Updates</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-badge"><span></span> Est. 2024 — Jupiter, FL</div>
+
+  <h1 class="hero-title">
+    <span class="line1">Sackin</span>
+    <span class="line2">Bros</span>
+    <span class="line3">Co.</span>
+  </h1>
+
+  <p class="hero-sub">Premium hacky sacks for the people who refuse to sit still. Handcrafted, built to rage, made to fly.</p>
+
+  <div class="hero-ctas">
+    <a href="#products" class="btn-primary">Shop Now</a>
+    <a href="#about" class="btn-ghost">Our Story</a>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack">
+    <!-- items duplicated in JS for true infinite scroll -->
+    <span class="marquee-item">Kick It <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Freestyle Flow <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Hand-Stitched <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Born to Sack <span class="marquee-dot"></span></span>
+    <span class="marquee-item">No Gravity <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Kick It <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Freestyle Flow <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Hand-Stitched <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Born to Sack <span class="marquee-dot"></span></span>
+    <span class="marquee-item">No Gravity <span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- Products -->
+<section class="products" id="products">
+  <div class="section-label">Shop</div>
+  <h2 class="section-title">THE DROP</h2>
+  <p class="section-desc">Every sack is hand-stitched, weighted for perfect pop, and tested by real players who won't accept anything less.</p>
+
+  <div class="product-grid" id="productGrid">
+    <!-- Products injected by JS -->
+  </div>
+</section>
+
+<!-- About -->
+<section class="about" id="about">
+  <div class="about-inner reveal">
+    <div class="about-visual">
+      <div class="about-circle">
+        <div class="about-circle-inner">
+          <!-- Big logo SVG centered -->
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="34" cy="20" r="10" fill="#C8F135"/>
+            <line x1="34" y1="30" x2="34" y2="68" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="34" y1="44" x2="14" y2="54" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="34" y1="44" x2="50" y2="50" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="34" y1="68" x2="22" y2="94" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="34" y1="68" x2="46" y2="94" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="10" cy="60" r="8" fill="#FF5C1A"/>
+            <circle cx="86" cy="20" r="10" fill="#C8F135"/>
+            <line x1="86" y1="30" x2="86" y2="68" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="86" y1="44" x2="106" y2="54" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="86" y1="44" x2="70" y2="50" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="86" y1="68" x2="98" y2="94" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="86" y1="68" x2="74" y2="94" stroke="#C8F135" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="110" cy="60" r="8" fill="#FF3EA5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="about-badge-orbit">🤙</div>
+    </div>
+
+    <div>
+      <div class="section-label">About Us</div>
+      <h2 class="section-title">Two bros.<br>One sack.</h2>
+      <p class="section-desc" style="max-width:100%;margin-bottom:1rem;">
+        Sackin Bros started in a garage in Jupiter, FL when two brothers got tired of cheap sacks that fell apart mid-juggle. We spent a year perfecting the weight, the stitch, and the feel — so every kick counts.
+      </p>
+      <p class="section-desc" style="max-width:100%;">
+        Every product is designed for flow-state freestyle. No fluff. No compromises. Just the best sack you've ever touched.
+      </p>
+
+      <div class="about-stats">
+        <div class="stat-box">
+          <div class="stat-num">12K+</div>
+          <div class="stat-label">Sacks sold worldwide</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Hand-stitched</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">42</div>
+          <div class="stat-label">Panel designs</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">2</div>
+          <div class="stat-label">Very cool brothers</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Blog -->
+<section class="blog" id="blog">
+  <div class="section-label">The Blog</div>
+  <h2 class="section-title reveal">Fresh from the circle</h2>
+  <p class="section-desc reveal">Tips, tricks, culture, and everything you need to level up your sack game.</p>
+
+  <div class="blog-grid reveal">
+    <a href="#" class="blog-card">
+      <div class="blog-img" style="background:linear-gradient(135deg,#1a0f2e,#2d1060);">🦶</div>
+      <div class="blog-body">
+        <div class="blog-meta">
+          <span class="blog-cat">Technique</span>
+          <span class="blog-date">May 2, 2026</span>
+        </div>
+        <div class="blog-title">The Ultimate Guide to Toe Stall Transitions</div>
+        <p class="blog-excerpt">Master the art of the toe stall and chain it into fluid multi-hit combos. We break down the footwork step by step, with tips from our Florida backyard sessions.</p>
+      </div>
+    </a>
+
+    <a href="#" class="blog-card">
+      <div class="blog-img" style="background:linear-gradient(135deg,#1a200a,#2d400f);">🌿</div>
+      <div class="blog-body">
+        <div class="blog-meta">
+          <span class="blog-cat">Craft</span>
+          <span class="blog-date">Apr 18, 2026</span>
+        </div>
+        <div class="blog-title">Why Panel Count Actually Matters</div>
+        <p class="blog-excerpt">We tested 6, 8, and 32-panel designs. Here's what we found.</p>
+      </div>
+    </a>
+
+    <a href="#" class="blog-card">
+      <div class="blog-img" style="background:linear-gradient(135deg,#200a0a,#401010);">🎪</div>
+      <div class="blog-body">
+        <div class="blog-meta">
+          <span class="blog-cat">Culture</span>
+          <span class="blog-date">Apr 5, 2026</span>
+        </div>
+        <div class="blog-title">5 Jams Worth the Road Trip in 2026</div>
+        <p class="blog-excerpt">Festivals, circles, and competitions we're hitting this summer.</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- Newsletter -->
+<section class="newsletter" id="newsletter">
+  <div class="section-label">Stay in the loop</div>
+  <h2 class="section-title">Get the drop<br>before anyone else</h2>
+  <p style="color:rgba(13,15,43,0.6);font-size:0.95rem;margin-top:0.5rem;">New releases, restocks, and exclusive drops — straight to your inbox.</p>
+  <div class="newsletter-form">
+    <input type="email" class="newsletter-input" placeholder="your@email.com" id="emailInput"/>
+    <button class="newsletter-btn" id="subBtn">Subscribe</button>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">Sackin Bros Co.</div>
+  <ul class="footer-links">
+    <li><a href="#products">Shop</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#">Instagram</a></li>
+    <li><a href="#">TikTok</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 Sackin Bros. All rights reserved.</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a, button, .product-card, .blog-card, input').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+});
+
+// Products data
+const products = [
+  { name: 'The Original', tag: 'Bestseller', desc: '32-panel hand-stitched classic. Balanced weight, smooth flight. The one that started it all.', price: 18, bg: 'linear-gradient(135deg,#0d1a08,#1f3d0e)', emoji: '🥬', color: '#C8F135' },
+  { name: 'Lava Drop', tag: 'Hot Right Now', desc: 'Warm rubber fill with a suede exterior. Satisfying pop on every kick. Limited colorway.', price: 24, bg: 'linear-gradient(135deg,#1a0800,#3d1800)', emoji: '🔥', color: '#FF5C1A' },
+  { name: 'Neon Fade', tag: 'New', desc: '8-panel gradient design with UV-reactive thread. Looks absolutely unhinged under blacklight.', price: 22, bg: 'linear-gradient(135deg,#0a0020,#200040)', emoji: '⚡', color: '#FF3EA5' },
+  { name: 'Aqua Drift', tag: 'Chill Pick', desc: 'Softer fill for relaxed circle sessions. Great for beginners who want real control.', price: 16, bg: 'linear-gradient(135deg,#001a20,#00344a)', emoji: '🌊', color: '#7EEAFF' },
+];
+
+let cart = [];
+
+const grid = document.getElementById('productGrid');
+const cartBar = document.getElementById('cartBar');
+const cartCount = document.getElementById('cartCount');
+const cartTotal = document.getElementById('cartTotal');
+
+products.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'product-card reveal';
+  card.innerHTML = `
+    <div class="product-img" style="background:${p.bg};font-size:4.5rem;">${p.emoji}</div>
+    <div class="product-info">
+      <div class="product-tag">${p.tag}</div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-desc">${p.desc}</div>
+      <div class="product-footer">
+        <span class="product-price" style="color:${p.color}">$${p.price}</span>
+        <button class="add-to-cart" data-i="${i}">+ Add to Cart</button>
+      </div>
+    </div>`;
+  grid.appendChild(card);
+});
+
+grid.addEventListener('click', e => {
+  const btn = e.target.closest('.add-to-cart');
+  if (!btn) return;
+  const p = products[btn.dataset.i];
+  cart.push(p);
+  btn.textContent = '✓ Added!';
+  btn.classList.add('added');
+  setTimeout(() => { btn.textContent = '+ Add to Cart'; btn.classList.remove('added'); }, 1200);
+  cartCount.textContent = cart.length;
+  cartTotal.textContent = '$' + cart.reduce((a, x) => a + x.price, 0);
+  cartBar.classList.add('visible');
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      entry.target.style.transitionDelay = (i * 0.05) + 's';
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => io.observe(el));
+
+// Newsletter
+document.getElementById('subBtn').addEventListener('click', () => {
+  const val = document.getElementById('emailInput').value.trim();
+  if (val.includes('@')) {
+    document.getElementById('subBtn').textContent = '🤙 You\'re in!';
+    document.getElementById('emailInput').value = '';
+    setTimeout(() => document.getElementById('subBtn').textContent = 'Subscribe', 3000);
+  }
+});
+</script>
+</body>
+</html>
